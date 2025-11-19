@@ -1,0 +1,2200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PRD: Merchant Profiling & Consolidation Layer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Left Sidebar */
+        .sidebar {
+            width: 280px;
+            background: #2c3e50;
+            color: white;
+            overflow-y: auto;
+            padding: 20px 0;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            margin-bottom: 20px;
+        }
+
+        .sidebar-header h1 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .sidebar-header .meta {
+            font-size: 12px;
+            color: #bdc3c7;
+        }
+
+        .nav-section {
+            margin-bottom: 10px;
+        }
+
+        .nav-section-title {
+            padding: 10px 20px;
+            font-size: 11px;
+            text-transform: uppercase;
+            color: #95a5a6;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+
+        .nav-item {
+            padding: 12px 20px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border-left: 3px solid transparent;
+        }
+
+        .nav-item:hover {
+            background: rgba(255,255,255,0.1);
+        }
+
+        .nav-item.active {
+            background: rgba(52, 152, 219, 0.2);
+            border-left-color: #3498db;
+        }
+
+        .nav-item .nav-number {
+            display: inline-block;
+            width: 24px;
+            color: #95a5a6;
+            font-weight: 600;
+        }
+
+        .nav-item.active .nav-number {
+            color: #3498db;
+        }
+
+        /* Main Content Area */
+        .main-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 40px;
+            padding-right: 420px; /* Make space for preview popup */
+            background: white;
+            transition: padding-right 0.3s ease;
+        }
+
+        .content-section {
+            display: none;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        .content-section h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+            color: #2c3e50;
+        }
+
+        .content-section h2 {
+            font-size: 24px;
+            margin-top: 30px;
+            margin-bottom: 15px;
+            color: #34495e;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+        }
+
+        .content-section h3 {
+            font-size: 20px;
+            margin-top: 25px;
+            margin-bottom: 12px;
+            color: #34495e;
+        }
+
+        .content-section h4 {
+            font-size: 16px;
+            margin-top: 20px;
+            margin-bottom: 10px;
+            color: #555;
+        }
+
+        .content-section p {
+            margin-bottom: 15px;
+            line-height: 1.8;
+        }
+
+        .content-section ul, .content-section ol {
+            margin-left: 30px;
+            margin-bottom: 20px;
+        }
+
+        .content-section li {
+            margin-bottom: 8px;
+        }
+
+        .content-section strong {
+            color: #2c3e50;
+            font-weight: 600;
+        }
+
+        .content-section code {
+            background: #f4f4f4;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+        }
+
+        .content-section pre {
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 20px;
+            border-radius: 5px;
+            overflow-x: auto;
+            margin: 20px 0;
+        }
+
+        .content-section pre code {
+            background: none;
+            color: inherit;
+            padding: 0;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+
+        .badge.draft {
+            background: #f39c12;
+            color: white;
+        }
+
+        .highlight-box {
+            background: #ecf0f1;
+            border-left: 4px solid #3498db;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+
+        /* Preview Popup - Phone UI */
+        .preview-popup {
+            position: fixed;
+            top: 50%;
+            right: 20px;
+            transform: translateY(-50%);
+            width: 360px;
+            max-width: calc(100vw - 40px);
+            background: #000;
+            border-radius: 25px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+            z-index: 1000;
+            display: none;
+            overflow: hidden;
+            padding: 8px;
+            max-height: calc(100vh - 40px);
+        }
+
+        .preview-popup.active {
+            display: block;
+        }
+
+        .phone-frame {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            height: 640px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .phone-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .phone-header-top {
+            padding: 12px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .phone-header h3 {
+            font-size: 16px;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .phone-nav {
+            display: flex;
+            overflow-x: auto;
+            overflow-y: hidden;
+            padding: 8px 10px;
+            gap: 8px;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+            scroll-behavior: smooth;
+        }
+
+        .phone-nav::-webkit-scrollbar {
+            display: none;
+        }
+
+        .phone-nav-item {
+            padding: 8px 14px;
+            background: rgba(255,255,255,0.15);
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 2px solid transparent;
+            flex-shrink: 0;
+        }
+
+        .phone-nav-item:hover {
+            background: rgba(255,255,255,0.25);
+        }
+
+        .phone-nav-item.active {
+            background: rgba(255,255,255,0.3);
+            border-color: rgba(255,255,255,0.5);
+            font-weight: 600;
+        }
+
+        .preview-close {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            font-size: 18px;
+            cursor: pointer;
+            padding: 4px 10px;
+            border-radius: 50%;
+            width: 28px;
+            height: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+        }
+
+        .preview-close:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .phone-content {
+            flex: 1;
+            overflow-y: auto;
+            background: #f8f9fa;
+            padding: 0;
+            -webkit-overflow-scrolling: touch;
+            min-height: 0; /* Important for flex scrolling */
+        }
+
+        .agent-dashboard {
+            padding: 20px;
+            min-height: 100%;
+        }
+
+        /* Mobile Toggle Button */
+        .preview-toggle {
+            display: none;
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 60px;
+            height: 60px;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            z-index: 999;
+            transition: all 0.3s ease;
+        }
+
+        .preview-toggle:hover {
+            background: #2980b9;
+            transform: scale(1.1);
+        }
+
+        .preview-toggle.active {
+            background: #e74c3c;
+        }
+
+        /* Agent/Rider Mobile UI Styles */
+
+        .stats-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            transition: transform 0.2s ease;
+        }
+
+        .stats-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .stats-title {
+            font-size: 14px;
+            color: #666;
+            font-weight: 500;
+        }
+
+        .stats-badge {
+            background: #e74c3c;
+            color: white;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.7;
+            }
+        }
+
+        .stats-number {
+            font-size: 32px;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+
+        .stats-label {
+            font-size: 12px;
+            color: #95a5a6;
+        }
+
+        .pickup-card {
+            background: white;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            border-left: 4px solid #3498db;
+        }
+
+        .pickup-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+
+        .merchant-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 4px;
+        }
+
+        .merchant-address {
+            font-size: 12px;
+            color: #7f8c8d;
+        }
+
+        .parcel-count {
+            background: #3498db;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            min-width: 50px;
+            text-align: center;
+        }
+
+        .order-breakdown {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid #ecf0f1;
+        }
+
+        .order-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            font-size: 13px;
+        }
+
+        .order-platform {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .platform-icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            font-weight: 600;
+            color: white;
+        }
+
+        .platform-icon.pathao {
+            background: #e74c3c;
+        }
+
+        .platform-icon.daraz {
+            background: #f39c12;
+        }
+
+        .platform-icon.custom {
+            background: #27ae60;
+        }
+
+        .order-count {
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: #3498db;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #2980b9;
+        }
+
+        .btn-secondary {
+            background: #ecf0f1;
+            color: #2c3e50;
+        }
+
+        .btn-secondary:hover {
+            background: #bdc3c7;
+        }
+
+        .phone-status-bar {
+            background: #2c3e50;
+            color: white;
+            padding: 8px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 11px;
+        }
+
+        .status-time {
+            font-weight: 600;
+        }
+
+        .status-icons {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .status-icon {
+            width: 16px;
+            height: 16px;
+            background: rgba(255,255,255,0.3);
+            border-radius: 2px;
+        }
+
+        .mockup-trigger {
+            display: inline-block;
+            padding: 8px 16px;
+            background: #3498db;
+            color: white;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 10px 0;
+            font-size: 14px;
+            border: none;
+            transition: background 0.2s;
+        }
+
+        .mockup-trigger:hover {
+            background: #2980b9;
+        }
+
+        .ascii-mockup {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            padding: 20px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 11px;
+            line-height: 1.4;
+            white-space: pre;
+            overflow-x: auto;
+            margin: 15px 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        table th, table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        table th {
+            background: #34495e;
+            color: white;
+            font-weight: 600;
+        }
+
+        table tr:hover {
+            background: #f5f5f5;
+        }
+
+        .json-block {
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 15px;
+            border-radius: 4px;
+            overflow-x: auto;
+            margin: 15px 0;
+        }
+
+        .json-block code {
+            background: none;
+            color: inherit;
+        }
+
+        @media (max-width: 1024px) {
+            .main-content {
+                padding-right: 40px;
+            }
+            .preview-popup {
+                position: fixed;
+                bottom: 20px;
+                top: auto;
+                transform: none;
+                right: 20px;
+                left: auto;
+                width: 320px;
+                max-height: 600px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+            .sidebar {
+                width: 100%;
+                height: auto;
+                max-height: 250px;
+                position: sticky;
+                top: 0;
+                z-index: 100;
+            }
+            .main-content {
+                padding: 20px;
+                padding-right: 20px;
+            }
+            .preview-popup {
+                position: fixed;
+                bottom: 90px;
+                right: 20px;
+                left: 20px;
+                width: auto;
+                max-width: calc(100vw - 40px);
+                max-height: 500px;
+                display: none;
+            }
+            .preview-popup.active {
+                display: block;
+            }
+            .preview-toggle {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+            .phone-frame {
+                height: 480px;
+            }
+            .content-section h1 {
+                font-size: 24px;
+            }
+            .content-section h2 {
+                font-size: 20px;
+            }
+            .content-section h3 {
+                font-size: 18px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .sidebar {
+                max-height: 200px;
+            }
+            .main-content {
+                padding: 15px;
+            }
+            .preview-popup {
+                bottom: 80px;
+                right: 10px;
+                left: 10px;
+                max-width: calc(100vw - 20px);
+                max-height: 450px;
+                padding: 6px;
+            }
+            .phone-frame {
+                height: 430px;
+                border-radius: 15px;
+            }
+            .phone-header-top {
+                padding: 10px 12px;
+            }
+            .phone-header h3 {
+                font-size: 14px;
+            }
+            .phone-nav {
+                padding: 0 8px;
+                gap: 6px;
+            }
+            .phone-nav-item {
+                padding: 6px 12px;
+                font-size: 11px;
+            }
+            .agent-dashboard {
+                padding: 15px;
+            }
+            .stats-card {
+                padding: 15px;
+            }
+            .pickup-card {
+                padding: 12px;
+            }
+            .preview-toggle {
+                width: 50px;
+                height: 50px;
+                font-size: 20px;
+                bottom: 15px;
+                right: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Left Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h1>PRD Navigation</h1>
+                <div class="meta">Merchant Profiling & Consolidation</div>
+            </div>
+            
+            <div class="nav-section">
+                <div class="nav-section-title">Overview</div>
+                <div class="nav-item active" data-section="overview">
+                    <span class="nav-number">📋</span> Overview
+                </div>
+                <div class="nav-item" data-section="problem">
+                    <span class="nav-number">1</span> Problem Statement
+                </div>
+                <div class="nav-item" data-section="goals">
+                    <span class="nav-number">2</span> Goals & Non-Goals
+                </div>
+                <div class="nav-item" data-section="personas">
+                    <span class="nav-number">3</span> User Personas
+                </div>
+            </div>
+
+            <div class="nav-section">
+                <div class="nav-section-title">Requirements</div>
+                <div class="nav-item" data-section="requirements">
+                    <span class="nav-number">4</span> Detailed Requirements
+                </div>
+                <div class="nav-item" data-section="workflow">
+                    <span class="nav-number">5</span> System Workflow
+                </div>
+                <div class="nav-item" data-section="edgecases">
+                    <span class="nav-number">6</span> Edge Cases
+                </div>
+            </div>
+
+            <div class="nav-section">
+                <div class="nav-section-title">Technical</div>
+                <div class="nav-item" data-section="datamodel">
+                    <span class="nav-number">7</span> Data Model
+                </div>
+                <div class="nav-item" data-section="api">
+                    <span class="nav-number">8</span> API Requirements
+                </div>
+            </div>
+
+            <div class="nav-section">
+                <div class="nav-section-title">Project Management</div>
+                <div class="nav-item" data-section="acceptance">
+                    <span class="nav-number">9</span> Acceptance Criteria
+                </div>
+                <div class="nav-item" data-section="risks">
+                    <span class="nav-number">10</span> Risks & Mitigations
+                </div>
+                <div class="nav-item" data-section="metrics">
+                    <span class="nav-number">11</span> Success Metrics
+                </div>
+            </div>
+
+            <div class="nav-section">
+                <div class="nav-section-title">Design</div>
+                <div class="nav-item" data-section="mockups">
+                    <span class="nav-number">12</span> Visual Mockups
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content Area -->
+        <div class="main-content">
+            <!-- Overview Section -->
+            <div class="content-section active" id="overview">
+                <h1>Product Requirements Document</h1>
+                <p><strong>Merchant Profiling & Consolidation Layer</strong></p>
+                <p>
+                    <span class="badge draft">Draft</span>
+                    <strong>Version:</strong> 1.0 | 
+                    <strong>Date:</strong> 2024 | 
+                    <strong>Owner:</strong> Product Team
+                </p>
+                
+                <div class="highlight-box">
+                    <h3>📌 Quick Summary</h3>
+                    <p>This PRD defines a Merchant Profiling & Consolidation Layer that enables the courier system to recognize Master Merchants and map multiple Sub-Merchant Accounts to them. The system consolidates pickup requests by location, reducing redundant rider visits and optimizing operations.</p>
+                </div>
+
+                <h2>Key Features</h2>
+                <ul>
+                    <li>Master Merchant Profile creation and management</li>
+                    <li>Sub-merchant account linking with fuzzy matching</li>
+                    <li>Automatic pickup request consolidation</li>
+                    <li>Unified pickup sheets for riders</li>
+                    <li>Enterprise support for multi-location sellers</li>
+                    <li>Hub Manager dashboard with analytics</li>
+                </ul>
+
+                <h2>Navigation</h2>
+                <p>Use the left sidebar to navigate through all sections of this PRD. Click on any section to view its detailed content.</p>
+            </div>
+
+            <!-- Problem Statement Section -->
+            <div class="content-section" id="problem">
+                <h1>1. Problem Statement</h1>
+                
+                <h2>Current State</h2>
+                <p>Sellers generate orders from multiple e-commerce platforms (Pathao Shop, Daraz, custom websites, etc.), but the courier system treats each platform's merchant account as a separate entity. This creates several operational inefficiencies:</p>
+                
+                <ul>
+                    <li><strong>Multiple Pickup Requests</strong>: A single physical store location generates multiple pickup requests (one per platform/merchant account)</li>
+                    <li><strong>Redundant Rider Visits</strong>: Riders must visit the same location multiple times to collect orders from different platforms</li>
+                    <li><strong>Communication Overhead</strong>: Riders contact the same store multiple times for coordination</li>
+                    <li><strong>Routing Inefficiency</strong>: The system cannot optimize routes because it doesn't recognize that multiple pickup requests belong to the same physical location</li>
+                    <li><strong>Operational Confusion</strong>: Hub managers see fragmented pickup tasks, making resource allocation difficult</li>
+                </ul>
+
+                <h2>Example Scenario</h2>
+                <p><strong>Beauty Orchestra</strong> receives:</p>
+                <ul>
+                    <li>3 orders from Pathao Shop (merchant account: <code>pathao_shop_123</code>)</li>
+                    <li>2 orders from Daraz (merchant account: <code>daraz_merchant_456</code>)</li>
+                    <li>1 order from their website (merchant account: <code>custom_web_789</code>)</li>
+                </ul>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin: 30px 0;">
+                    <div class="highlight-box" style="border-left-color: #e74c3c;">
+                        <h3>❌ Current Behavior</h3>
+                        <p>System creates <strong>3 separate pickup requests</strong> → Rider visits <strong>3 times</strong> → <strong>3 separate phone calls</strong> → Inefficient routing</p>
+                    </div>
+                    <div class="highlight-box" style="border-left-color: #27ae60;">
+                        <h3>✅ Desired Behavior</h3>
+                        <p>System recognizes all 3 accounts belong to Beauty Orchestra → Creates <strong>1 consolidated pickup request</strong> → Rider visits <strong>once</strong> → Single communication → Optimized routing</p>
+                    </div>
+                </div>
+
+                <button class="mockup-trigger" onclick="showProblemMockup()">📱 View Current vs Desired State Mockup</button>
+            </div>
+
+            <!-- Goals & Non-Goals Section -->
+            <div class="content-section" id="goals">
+                <h1>2. Goals & Non-Goals</h1>
+                
+                <h2>Goals</h2>
+                <ol>
+                    <li><strong>Consolidate Pickup Requests</strong>: Automatically group pickup requests from multiple sub-merchant accounts that belong to the same physical location</li>
+                    <li><strong>Reduce Rider Visits</strong>: Minimize redundant visits to the same store location by consolidating pickups</li>
+                    <li><strong>Improve Operational Efficiency</strong>: Enable hub managers to see unified pickup tasks and optimize rider allocation</li>
+                    <li><strong>Support Enterprise Sellers</strong>: Handle large sellers (e.g., Bata with 30+ store locations) with location-specific profiles</li>
+                    <li><strong>Intelligent Matching</strong>: Use fuzzy matching algorithms to suggest potential sub-merchant account linkages based on address, phone, and business name similarity</li>
+                    <li><strong>Unified Communication</strong>: Provide riders with a single consolidated pickup sheet containing all relevant information</li>
+                    <li><strong>Scalability</strong>: Design system to support future integration with additional e-commerce platforms and merchant account types</li>
+                </ol>
+
+                <h2>Non-Goals</h2>
+                <ol>
+                    <li><strong>Order Management</strong>: This feature does not handle order creation, modification, or cancellation - it only consolidates pickup requests</li>
+                    <li><strong>Payment Processing</strong>: No changes to payment or billing workflows</li>
+                    <li><strong>Delivery Optimization</strong>: While routing is improved, this does not include advanced delivery route optimization algorithms</li>
+                    <li><strong>Real-time Tracking</strong>: Does not include real-time order tracking features (assumes existing tracking system)</li>
+                    <li><strong>Merchant Onboarding</strong>: Does not replace the existing merchant account creation process - works with existing accounts</li>
+                    <li><strong>Multi-warehouse Management</strong>: Does not handle complex warehouse inventory management or multi-warehouse routing</li>
+                </ol>
+            </div>
+
+            <!-- User Personas Section -->
+            <div class="content-section" id="personas">
+                <h1>3. User Personas</h1>
+                
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin: 30px 0;">
+                    <div class="highlight-box">
+                        <h3>👤 3.1 Merchant (Store Owner/Manager)</h3>
+                        <p><strong>Profile:</strong></p>
+                        <ul>
+                            <li>Operates a physical store or multiple stores</li>
+                            <li>Sells products through multiple platforms</li>
+                            <li>Manages multiple merchant accounts across platforms</li>
+                        </ul>
+                        <p><strong>Pain Points:</strong></p>
+                        <ul>
+                            <li>Receiving multiple calls from different riders</li>
+                            <li>Confusion when riders arrive at different times</li>
+                        </ul>
+                    </div>
+
+                    <div class="highlight-box">
+                        <h3>👔 3.2 Courier Operations (Hub Manager)</h3>
+                        <p><strong>Profile:</strong></p>
+                        <ul>
+                            <li>Manages daily courier operations at hub level</li>
+                            <li>Allocates riders to pickup tasks</li>
+                            <li>Monitors pickup completion rates</li>
+                        </ul>
+                        <p><strong>Pain Points:</strong></p>
+                        <ul>
+                            <li>Seeing multiple pickup requests for the same location</li>
+                            <li>Difficulty in route optimization</li>
+                            <li>Manual consolidation of pickup tasks</li>
+                        </ul>
+                    </div>
+
+                    <div class="highlight-box">
+                        <h3>🚴 3.3 Pickup Agent/Rider</h3>
+                        <p><strong>Profile:</strong></p>
+                        <ul>
+                            <li>Collects parcels from merchant locations</li>
+                            <li>Uses mobile app for navigation</li>
+                            <li>Works under time constraints</li>
+                        </ul>
+                        <p><strong>Pain Points:</strong></p>
+                        <ul>
+                            <li>Multiple visits to the same store</li>
+                            <li>Confusion about which orders to collect</li>
+                            <li>Unclear pickup instructions</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <button class="mockup-trigger" onclick="showPersonaMockup()">📱 View Persona Journey Mockup</button>
+            </div>
+
+            <!-- Requirements Section -->
+            <div class="content-section" id="requirements">
+                <h1>4. Detailed Requirements</h1>
+                
+                <h2>4.1 Functional Requirements</h2>
+                
+                <h3>FR1: Master Merchant Profile Management</h3>
+                <p><strong>FR1.1</strong>: System shall allow Hub Managers to create a Master Merchant Profile with the following fields:</p>
+                <ul>
+                    <li>Merchant Name (required)</li>
+                    <li>Business Registration Number (optional)</li>
+                    <li>Primary Contact Person Name (required)</li>
+                    <li>Primary Phone Number (required)</li>
+                    <li>Physical Address (required) - Street, City, District, Postal Code, Landmarks, GPS Coordinates</li>
+                    <li>Working Hours (required) - Days of week, Opening/Closing time, Break times</li>
+                    <li>Pickup Instructions (optional)</li>
+                    <li>Status: Active/Inactive</li>
+                </ul>
+
+                <h3>FR2: Sub-Merchant Account Linking</h3>
+                <p><strong>FR2.1</strong>: System shall allow linking multiple sub-merchant accounts to a Master Merchant Profile</p>
+                <ul>
+                    <li>Pathao Shop merchant ID</li>
+                    <li>Daraz merchant ID</li>
+                    <li>Custom website merchant ID</li>
+                    <li>Other platform merchant IDs (extensible)</li>
+                </ul>
+
+                <h3>FR3: Intelligent Fuzzy Matching</h3>
+                <p><strong>FR3.1</strong>: System shall automatically suggest potential sub-merchant account linkages using fuzzy matching algorithms</p>
+                <ul>
+                    <li>Business name similarity (threshold: 80%)</li>
+                    <li>Address similarity (threshold: 75%)</li>
+                    <li>Phone number exact match or similar</li>
+                    <li>Email domain match (if available)</li>
+                </ul>
+
+                <h3>FR4: Pickup Request Consolidation</h3>
+                <p><strong>FR4.1</strong>: System shall automatically consolidate pickup requests from linked sub-merchant accounts</p>
+                <p>Consolidation occurs when:</p>
+                <ul>
+                    <li>Multiple pickup requests exist for the same Master Merchant Profile</li>
+                    <li>Pickup requests are within the same time window (default: 2 hours)</li>
+                    <li>All requests are in "Pending Pickup" status</li>
+                </ul>
+
+                <h3>FR5: Working Hours Management</h3>
+                <p><strong>FR5.1</strong>: System shall support flexible working hours configuration per Master Merchant Profile:</p>
+                <ul>
+                    <li>Day-based configuration (Monday through Sunday)</li>
+                    <li>Opening and closing times for each day</li>
+                    <li>Optional break times (single or multiple periods)</li>
+                    <li>Closed days support</li>
+                </ul>
+                <p><strong>FR5.2</strong>: System shall display working hours in rider app with:</p>
+                <ul>
+                    <li>Current day's hours prominently displayed</li>
+                    <li>Visual indicator if current time is within/outside working hours</li>
+                    <li>Warning message if rider attempts pickup outside working hours</li>
+                </ul>
+                <p><strong>FR5.3</strong>: When multiple sub-merchant accounts are linked, system uses most permissive schedule:
+                <ul>
+                    <li>Earliest opening time across all accounts</li>
+                    <li>Latest closing time across all accounts</li>
+                    <li>Union of all break times</li>
+                </ul>
+
+                <h2>4.2 Non-Functional Requirements</h2>
+                
+                <h3>Performance</h3>
+                <ul>
+                    <li>System shall consolidate pickup requests within 30 seconds of order creation</li>
+                    <li>Fuzzy matching suggestions shall be generated within 5 seconds</li>
+                    <li>Dashboard shall load within 2 seconds for up to 10,000 Master Merchant Profiles</li>
+                    <li>API response time shall be &lt; 500ms for 95th percentile</li>
+                </ul>
+
+                <h3>Scalability</h3>
+                <ul>
+                    <li>System shall support up to 50,000 Master Merchant Profiles</li>
+                    <li>System shall handle up to 100,000 sub-merchant account linkages</li>
+                    <li>System shall process up to 10,000 pickup requests per hour</li>
+                </ul>
+
+                <button class="mockup-trigger" onclick="showRequirementsMockup()">📱 View Requirements Flow Mockup</button>
+            </div>
+
+            <!-- Workflow Section -->
+            <div class="content-section" id="workflow">
+                <h1>5. System Workflow</h1>
+                
+                <h2>5.1 Master Merchant Profile Creation Flow</h2>
+                <ol>
+                    <li>Hub Manager navigates to "Merchant Profiles" section</li>
+                    <li>Clicks "Create New Profile" button</li>
+                    <li>Fills in required fields (Name, Contact, Address, Working Hours, etc.)</li>
+                    <li>System validates input and checks for duplicates</li>
+                    <li>System creates Master Merchant Profile and generates unique ID</li>
+                    <li>Auto-populates GPS coordinates and triggers fuzzy matching scan</li>
+                    <li>Hub Manager can immediately link sub-merchant accounts</li>
+                </ol>
+
+                <h2>5.2 Pickup Request Consolidation Flow</h2>
+                <ol>
+                    <li>Order created in system (from any platform)</li>
+                    <li>System identifies merchant account associated with order</li>
+                    <li>System checks if merchant account is linked to a Master Merchant Profile</li>
+                    <li>If linked: Consolidation Engine checks for existing pickup requests</li>
+                    <li>If matching requests found: Creates/updates Consolidated Pickup Request</li>
+                    <li>Consolidated Pickup Request appears in Hub Manager dashboard and Rider app</li>
+                    <li>When rider completes pickup: All linked individual pickup requests marked as completed</li>
+                </ol>
+
+                <button class="mockup-trigger" onclick="showWorkflowMockup()">📱 View Workflow Diagram</button>
+            </div>
+
+            <!-- Edge Cases Section -->
+            <div class="content-section" id="edgecases">
+                <h1>6. Edge Cases</h1>
+                
+                <h3>EC1: Conflicting Working Hours</h3>
+                <p><strong>Scenario</strong>: Two sub-merchant accounts linked to same Master Merchant have different working hours</p>
+                <p><strong>Handling</strong>: System uses the most permissive working hours (earliest opening, latest closing)</p>
+
+                <h3>EC2: Partial Pickup Completion</h3>
+                <p><strong>Scenario</strong>: Rider arrives but merchant only has some parcels ready (e.g., 5 out of 8 parcels)</p>
+                <p><strong>Handling</strong>: System allows partial pickup completion. Remaining parcels create new pickup request.</p>
+
+                <h3>EC3: Sub-Merchant Account Deactivation</h3>
+                <p><strong>Scenario</strong>: A linked sub-merchant account is deactivated or suspended</p>
+                <p><strong>Handling</strong>: System automatically unlinks the account. Existing consolidated pickup requests remain valid.</p>
+
+                <h3>EC4: Rapid Order Creation</h3>
+                <p><strong>Scenario</strong>: 10 orders created within 30 seconds from different platforms for same merchant</p>
+                <p><strong>Handling</strong>: Consolidation engine processes requests in batch. System creates single consolidated pickup request.</p>
+            </div>
+
+            <!-- Data Model Section -->
+            <div class="content-section" id="datamodel">
+                <h1>7. Data Model / Entity Diagram</h1>
+                
+                <h2>Core Entities</h2>
+                <ul>
+                    <li><strong>MasterMerchantProfile</strong>: Unified profile representing a physical store location</li>
+                    <li><strong>SubMerchantLinkage</strong>: Links sub-merchant accounts to Master Merchant Profile</li>
+                    <li><strong>ConsolidatedPickupRequest</strong>: Single pickup request combining multiple orders</li>
+                    <li><strong>ConsolidatedPickupOrderLink</strong>: Maintains traceability to original orders</li>
+                    <li><strong>FuzzyMatchingSuggestion</strong>: Stores matching suggestions for review</li>
+                    <li><strong>EnterpriseAccount</strong>: Optional parent account for multi-location merchants</li>
+                </ul>
+
+                <h2>Key Relationships</h2>
+                <ul>
+                    <li><strong>MasterMerchantProfile</strong> ↔ <strong>SubMerchantLinkage</strong>: One-to-Many</li>
+                    <li><strong>MasterMerchantProfile</strong> ↔ <strong>ConsolidatedPickupRequest</strong>: One-to-Many</li>
+                    <li><strong>ConsolidatedPickupRequest</strong> ↔ <strong>ConsolidatedPickupOrderLink</strong>: One-to-Many</li>
+                </ul>
+            </div>
+
+            <!-- API Section -->
+            <div class="content-section" id="api">
+                <h1>8. API-Level Requirements</h1>
+                
+                <h2>8.1 Master Merchant Profile APIs</h2>
+                <ul>
+                    <li><strong>POST</strong> <code>/api/v1/master-merchants</code> - Create a new Master Merchant Profile</li>
+                    <li><strong>GET</strong> <code>/api/v1/master-merchants/{id}</code> - Get Master Merchant Profile details</li>
+                    <li><strong>PUT</strong> <code>/api/v1/master-merchants/{id}</code> - Update Master Merchant Profile</li>
+                    <li><strong>GET</strong> <code>/api/v1/master-merchants</code> - List Master Merchant Profiles with filtering</li>
+                </ul>
+
+                <h2>8.2 Sub-Merchant Linking APIs</h2>
+                <ul>
+                    <li><strong>POST</strong> <code>/api/v1/master-merchants/{id}/link-accounts</code> - Link a sub-merchant account</li>
+                    <li><strong>DELETE</strong> <code>/api/v1/master-merchants/{id}/link-accounts/{linkage_id}</code> - Unlink a sub-merchant account</li>
+                    <li><strong>GET</strong> <code>/api/v1/master-merchants/{id}/link-accounts</code> - Get all linked sub-merchant accounts</li>
+                </ul>
+
+                <h2>8.3 Consolidated Pickup APIs</h2>
+                <ul>
+                    <li><strong>GET</strong> <code>/api/v1/consolidated-pickups</code> - Get consolidated pickup requests</li>
+                    <li><strong>GET</strong> <code>/api/v1/consolidated-pickups/{id}</code> - Get detailed consolidated pickup request</li>
+                    <li><strong>POST</strong> <code>/api/v1/consolidated-pickups/{id}/assign-rider</code> - Assign rider to consolidated pickup</li>
+                    <li><strong>POST</strong> <code>/api/v1/consolidated-pickups/{id}/complete</code> - Mark consolidated pickup as completed</li>
+                </ul>
+            </div>
+
+            <!-- Acceptance Criteria Section -->
+            <div class="content-section" id="acceptance">
+                <h1>9. Acceptance Criteria</h1>
+                
+                <h3>AC1: Master Merchant Profile Creation</h3>
+                <ul>
+                    <li>Hub Manager can create a Master Merchant Profile with all required fields</li>
+                    <li>System validates input and prevents duplicate profiles</li>
+                    <li>System auto-populates GPS coordinates from address</li>
+                    <li>System triggers fuzzy matching scan after profile creation</li>
+                </ul>
+
+                <h3>AC2: Sub-Merchant Account Linking</h3>
+                <ul>
+                    <li>Hub Manager can manually link sub-merchant accounts to Master Merchant Profile</li>
+                    <li>System prevents linking same sub-account to multiple Master Merchants</li>
+                    <li>Hub Manager can unlink accounts with confirmation</li>
+                </ul>
+
+                <h3>AC3: Pickup Consolidation</h3>
+                <ul>
+                    <li>System consolidates pickup requests from linked accounts within 30 seconds</li>
+                    <li>Consolidated pickup shows total parcel count and platform breakdown</li>
+                    <li>All individual orders remain traceable</li>
+                </ul>
+
+                <h3>AC4: Rider Experience</h3>
+                <ul>
+                    <li>Rider sees consolidated pickup sheet with all relevant information</li>
+                    <li>Rider can navigate to location, call merchant, and complete pickup</li>
+                    <li>Completion updates all linked individual orders</li>
+                </ul>
+            </div>
+
+            <!-- Risks Section -->
+            <div class="content-section" id="risks">
+                <h1>10. Risks & Mitigations</h1>
+                
+                <h3>Risk 1: Data Quality Issues</h3>
+                <p><strong>Risk</strong>: Sub-merchant accounts have inconsistent or incorrect data, leading to poor fuzzy matching accuracy.</p>
+                <p><strong>Impact</strong>: High - False positives/negatives in matching suggestions</p>
+                <p><strong>Mitigation</strong>:</p>
+                <ul>
+                    <li>Implement data normalization and validation during account creation</li>
+                    <li>Use multiple matching criteria with weighted scores</li>
+                    <li>Require manual review for all suggestions</li>
+                </ul>
+
+                <h3>Risk 2: Consolidation Timing Conflicts</h3>
+                <p><strong>Risk</strong>: Orders arrive at different times outside consolidation window, but merchant wants single pickup.</p>
+                <p><strong>Impact</strong>: Medium - Some pickups may not be consolidated</p>
+                <p><strong>Mitigation</strong>:</p>
+                <ul>
+                    <li>Make consolidation time window configurable per merchant</li>
+                    <li>Allow Hub Manager to manually merge pickup requests</li>
+                </ul>
+
+                <h3>Risk 3: Performance at Scale</h3>
+                <p><strong>Risk</strong>: System performance degrades with large number of Master Merchants (50,000+)</p>
+                <p><strong>Impact</strong>: High - System becomes unusable</p>
+                <p><strong>Mitigation</strong>:</p>
+                <ul>
+                    <li>Implement database indexing strategy</li>
+                    <li>Use caching for frequently accessed Master Merchant Profiles</li>
+                    <li>Implement pagination and lazy loading in dashboard</li>
+                </ul>
+            </div>
+
+            <!-- Success Metrics Section -->
+            <div class="content-section" id="metrics">
+                <h1>11. Success Metrics</h1>
+                
+                <h2>Primary Metrics</h2>
+                <ul>
+                    <li><strong>Consolidation Rate</strong>: % of eligible pickup requests that are consolidated
+                        <br><em>Target: 70% within 3 months of launch</em></li>
+                    <li><strong>Reduction in Rider Visits</strong>: Average number of visits per merchant location per day
+                        <br><em>Target: 40% reduction in redundant visits</em></li>
+                    <li><strong>Average Parcels per Consolidated Pickup</strong>
+                        <br><em>Target: 3.5+ parcels per consolidated pickup</em></li>
+                    <li><strong>Time Saved per Pickup</strong>: Average time saved per consolidated pickup
+                        <br><em>Target: 15 minutes per consolidated pickup</em></li>
+                </ul>
+
+                <h2>Secondary Metrics</h2>
+                <ul>
+                    <li><strong>Master Merchant Profile Coverage</strong>: % of active merchants with Master Merchant Profiles
+                        <br><em>Target: 60% within 6 months</em></li>
+                    <li><strong>Fuzzy Matching Accuracy</strong>: % of approved suggestions that are correct
+                        <br><em>Target: 85% accuracy</em></li>
+                    <li><strong>Hub Manager Adoption</strong>: % of Hub Managers actively using the system
+                        <br><em>Target: 90% weekly active users</em></li>
+                    <li><strong>System Performance</strong>: API response time and system uptime
+                        <br><em>Target: &lt; 500ms (95th percentile), 99.9% uptime</em></li>
+                </ul>
+            </div>
+
+            <!-- Mockups Section -->
+            <div class="content-section" id="mockups">
+                <h1>12. Visual Mockups / UI Wireframes</h1>
+                
+                <h2>12.1 Merchant Profiling Overview Page (Hub Manager Dashboard)</h2>
+                <p>Dashboard showing overview metrics, master merchant profiles list, and pending suggestions queue.</p>
+                <button class="mockup-trigger" onclick="showDashboardMockup()">📱 View Dashboard Mockup</button>
+
+                <h2>12.2 Sub-Merchant Linking Modal</h2>
+                <p>Interface for linking sub-merchant accounts to Master Merchant Profile with fuzzy matching suggestions.</p>
+                <button class="mockup-trigger" onclick="showLinkingMockup()">📱 View Linking Modal Mockup</button>
+
+                <h2>12.3 Consolidated Pickup Sheet for Riders</h2>
+                <p>Mobile app view showing consolidated pickup information with order breakdown by platform.</p>
+                <button class="mockup-trigger" onclick="showPickupSheetMockup()">📱 View Pickup Sheet Mockup</button>
+
+                <h2>12.4 Enterprise Store List</h2>
+                <p>View for managing multiple store locations for enterprise merchants (e.g., Bata with 30 stores).</p>
+                <button class="mockup-trigger" onclick="showEnterpriseMockup()">📱 View Enterprise View Mockup</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mobile Toggle Button -->
+    <button class="preview-toggle" id="previewToggle" onclick="togglePreview()" aria-label="Toggle Preview">📱</button>
+
+    <!-- Preview Popup - Phone UI -->
+    <div class="preview-popup" id="previewPopup">
+        <div class="phone-frame">
+            <!-- Phone Status Bar -->
+            <div class="phone-status-bar">
+                <div class="status-time">9:41 AM</div>
+                <div class="status-icons">
+                    <div class="status-icon"></div>
+                    <div class="status-icon"></div>
+                    <div class="status-icon"></div>
+                </div>
+            </div>
+            
+            <!-- Phone Header -->
+            <div class="phone-header">
+                <div class="phone-header-top">
+                    <h3>📦 Pickup Tasks</h3>
+                    <button class="preview-close" onclick="closePreview()">×</button>
+                </div>
+                <div class="phone-nav" id="phoneNav">
+                    <div class="phone-nav-item active" data-view="pickups" onclick="switchPhoneView('pickups')">📦 Pickups</div>
+                    <div class="phone-nav-item" data-view="dashboard" onclick="switchPhoneView('dashboard')">📊 Dashboard</div>
+                    <div class="phone-nav-item" data-view="linking" onclick="switchPhoneView('linking')">🔗 Linking</div>
+                    <div class="phone-nav-item" data-view="enterprise" onclick="switchPhoneView('enterprise')">🏢 Enterprise</div>
+                    <div class="phone-nav-item" data-view="hours" onclick="switchPhoneView('hours')">🕐 Hours</div>
+                    <div class="phone-nav-item" data-view="requirements" onclick="switchPhoneView('requirements')">📋 Requirements</div>
+                </div>
+            </div>
+            
+            <!-- Phone Content - Agent/Rider View -->
+            <div class="phone-content">
+                <div class="agent-dashboard">
+                    <!-- Stats Card -->
+                    <div class="stats-card">
+                        <div class="stats-header">
+                            <div class="stats-title">Today's Pickups</div>
+                            <div class="stats-badge">NEW</div>
+                        </div>
+                        <div class="stats-number" id="totalOrders">6</div>
+                        <div class="stats-label">Consolidated Orders</div>
+                    </div>
+
+                    <!-- Consolidated Pickup Card -->
+                    <div class="pickup-card">
+                        <div class="pickup-header">
+                            <div>
+                                <div class="merchant-name">🏪 Beauty Orchestra</div>
+                                <div class="merchant-address">📍 123 Main St, Dhanmondi</div>
+                            </div>
+                            <div class="parcel-count" id="parcelCount">6</div>
+                        </div>
+                        
+                        <!-- Working Hours Display -->
+                        <div style="margin-top: 12px; padding: 10px; background: #ecf0f1; border-radius: 8px;">
+                            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 5px;">
+                                <div style="font-size: 12px; color: #7f8c8d; font-weight: 600;">🕐 Working Hours</div>
+                                <div style="padding: 4px 10px; background: #27ae60; color: white; border-radius: 12px; font-size: 10px; font-weight: 600;" id="hoursStatus">OPEN</div>
+                            </div>
+                            <div style="font-size: 13px; color: #2c3e50; font-weight: 500;" id="workingHours">
+                                Mon-Fri: 9AM-6PM<br>
+                                Sat: 10AM-4PM<br>
+                                Sun: Closed
+                            </div>
+                            <div style="margin-top: 8px; font-size: 11px; color: #7f8c8d;">
+                                Today: <span id="todayHours">9:00 AM - 6:00 PM</span>
+                            </div>
+                        </div>
+                        
+                        <div class="order-breakdown">
+                            <div class="order-item">
+                                <div class="order-platform">
+                                    <div class="platform-icon pathao">P</div>
+                                    <span>Pathao Shop</span>
+                                </div>
+                                <div class="order-count" id="pathaoCount">3</div>
+                            </div>
+                            <div class="order-item">
+                                <div class="order-platform">
+                                    <div class="platform-icon daraz">D</div>
+                                    <span>Daraz</span>
+                                </div>
+                                <div class="order-count" id="darazCount">2</div>
+                            </div>
+                            <div class="order-item">
+                                <div class="order-platform">
+                                    <div class="platform-icon custom">W</div>
+                                    <span>Custom Website</span>
+                                </div>
+                                <div class="order-count" id="customCount">1</div>
+                            </div>
+                        </div>
+
+                        <div class="action-buttons">
+                            <button class="btn btn-secondary">📍 Navigate</button>
+                            <button class="btn btn-primary">📞 Call</button>
+                        </div>
+                    </div>
+
+                    <!-- Additional Pickup Card (if multiple) -->
+                    <div class="pickup-card" style="opacity: 0.7;">
+                        <div class="pickup-header">
+                            <div>
+                                <div class="merchant-name">🏪 Fashion Hub</div>
+                                <div class="merchant-address">📍 456 Gulshan Road</div>
+                            </div>
+                            <div class="parcel-count">4</div>
+                        </div>
+                        
+                        <!-- Working Hours Display -->
+                        <div style="margin-top: 12px; padding: 10px; background: #ecf0f1; border-radius: 8px;">
+                            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 5px;">
+                                <div style="font-size: 12px; color: #7f8c8d; font-weight: 600;">🕐 Working Hours</div>
+                                <div style="padding: 4px 10px; background: #e74c3c; color: white; border-radius: 12px; font-size: 10px; font-weight: 600;">CLOSED</div>
+                            </div>
+                            <div style="font-size: 13px; color: #2c3e50; font-weight: 500;">
+                                Mon-Sun: 10AM-8PM<br>
+                                <span style="font-size: 11px; color: #7f8c8d;">Today: 10:00 AM - 8:00 PM</span>
+                            </div>
+                        </div>
+                        
+                        <div class="order-breakdown">
+                            <div class="order-item">
+                                <div class="order-platform">
+                                    <div class="platform-icon pathao">P</div>
+                                    <span>Pathao Shop</span>
+                                </div>
+                                <div class="order-count">2</div>
+                            </div>
+                            <div class="order-item">
+                                <div class="order-platform">
+                                    <div class="platform-icon daraz">D</div>
+                                    <span>Daraz</span>
+                                </div>
+                                <div class="order-count">2</div>
+                            </div>
+                        </div>
+
+                        <div class="action-buttons">
+                            <button class="btn btn-secondary">📍 Navigate</button>
+                            <button class="btn btn-primary">📞 Call</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Navigation functionality
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', function() {
+                const section = this.getAttribute('data-section');
+                loadSection(section);
+                
+                // Update active state
+                document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+
+        function loadSection(sectionId) {
+            // Hide all sections
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.classList.remove('active');
+            });
+
+            // Show selected section
+            const section = document.getElementById(sectionId);
+            if (section) {
+                section.classList.add('active');
+                // Update preview based on section
+                updatePreviewForSection(sectionId);
+            }
+        }
+
+        function updatePreviewForSection(sectionId) {
+            // Update phone header title
+            const titleMap = {
+                'overview': '📦 Pickup Tasks',
+                'problem': '❌ vs ✅ Comparison',
+                'goals': '📦 Pickup Tasks',
+                'personas': '👤 User Personas',
+                'requirements': '📋 Requirements',
+                'workflow': '🔄 Workflow',
+                'edgecases': '📦 Pickup Tasks',
+                'datamodel': '📦 Pickup Tasks',
+                'api': '📦 Pickup Tasks',
+                'acceptance': '📦 Pickup Tasks',
+                'risks': '📦 Pickup Tasks',
+                'metrics': '📦 Pickup Tasks',
+                'mockups': '📦 Pickup Sheet'
+            };
+
+            const phoneHeader = document.querySelector('.phone-header h3');
+            if (phoneHeader) {
+                phoneHeader.textContent = titleMap[sectionId] || '📦 Pickup Tasks';
+            }
+
+            // Update phone preview based on current section
+            const previewMap = {
+                'overview': () => showDefaultPreview(),
+                'problem': () => showProblemMockup(),
+                'goals': () => showDefaultPreview(),
+                'personas': () => showPersonaMockup(),
+                'requirements': () => showRequirementsMockup(),
+                'workflow': () => showWorkflowMockup(),
+                'edgecases': () => showDefaultPreview(),
+                'datamodel': () => showDefaultPreview(),
+                'api': () => showDefaultPreview(),
+                'acceptance': () => showDefaultPreview(),
+                'risks': () => showDefaultPreview(),
+                'metrics': () => showDefaultPreview(),
+                'mockups': () => showPickupSheetMockup()
+            };
+
+            const previewFunction = previewMap[sectionId] || showDefaultPreview;
+            previewFunction();
+        }
+
+        function showDefaultPreview() {
+            // Keep the default rider/agent view
+            document.getElementById('previewPopup').classList.add('active');
+            // Update working hours when showing default preview
+            setTimeout(updateWorkingHoursStatus, 100);
+        }
+
+        function showProblemMockup() {
+            const phoneContent = document.querySelector('.phone-content .agent-dashboard');
+            phoneContent.innerHTML = `
+                <div class="stats-card" style="background: #fff3cd; border-left: 4px solid #e74c3c;">
+                    <div class="stats-header">
+                        <div class="stats-title">❌ Current State</div>
+                    </div>
+                    <div style="font-size: 14px; line-height: 1.6;">
+                        <p><strong>Beauty Orchestra</strong> - 3 Separate Pickups:</p>
+                        <div style="margin: 10px 0;">
+                            <div style="background: #e74c3c; color: white; padding: 8px; border-radius: 6px; margin: 5px 0;">
+                                📦 Pathao Shop: 3 orders
+                            </div>
+                            <div style="background: #f39c12; color: white; padding: 8px; border-radius: 6px; margin: 5px 0;">
+                                📦 Daraz: 2 orders
+                            </div>
+                            <div style="background: #27ae60; color: white; padding: 8px; border-radius: 6px; margin: 5px 0;">
+                                📦 Custom: 1 order
+                            </div>
+                        </div>
+                        <p style="color: #e74c3c; font-weight: 600;">→ 3 visits → 3 calls → Inefficient</p>
+                    </div>
+                </div>
+
+                <div class="stats-card" style="background: #d4edda; border-left: 4px solid #27ae60; margin-top: 15px;">
+                    <div class="stats-header">
+                        <div class="stats-title">✅ Desired State</div>
+                    </div>
+                    <div style="font-size: 14px; line-height: 1.6;">
+                        <p><strong>Beauty Orchestra</strong> - 1 Consolidated Pickup:</p>
+                        <div style="background: #27ae60; color: white; padding: 12px; border-radius: 6px; margin: 10px 0; text-align: center;">
+                            <div style="font-size: 24px; font-weight: 700;">6</div>
+                            <div style="font-size: 12px;">Total Parcels</div>
+                        </div>
+                        <div style="display: flex; gap: 5px; margin: 10px 0;">
+                            <div style="flex: 1; background: #e74c3c; color: white; padding: 6px; border-radius: 4px; text-align: center; font-size: 11px;">P: 3</div>
+                            <div style="flex: 1; background: #f39c12; color: white; padding: 6px; border-radius: 4px; text-align: center; font-size: 11px;">D: 2</div>
+                            <div style="flex: 1; background: #27ae60; color: white; padding: 6px; border-radius: 4px; text-align: center; font-size: 11px;">C: 1</div>
+                        </div>
+                        <p style="color: #27ae60; font-weight: 600;">→ 1 visit → 1 call → Optimized</p>
+                    </div>
+                </div>
+            `;
+            document.getElementById('previewPopup').classList.add('active');
+        }
+
+        function showPersonaMockup() {
+            const phoneContent = document.querySelector('.phone-content .agent-dashboard');
+            phoneContent.innerHTML = `
+                <div class="pickup-card">
+                    <div style="text-align: center; margin-bottom: 15px;">
+                        <div style="font-size: 48px; margin-bottom: 10px;">👤</div>
+                        <div class="merchant-name">Merchant View</div>
+                    </div>
+                    <div style="background: #ecf0f1; padding: 12px; border-radius: 8px; margin: 10px 0;">
+                        <div style="font-size: 12px; color: #7f8c8d; margin-bottom: 5px;">Pain Point:</div>
+                        <div style="font-size: 13px;">Receiving multiple calls from different riders</div>
+                    </div>
+                </div>
+
+                <div class="pickup-card">
+                    <div style="text-align: center; margin-bottom: 15px;">
+                        <div style="font-size: 48px; margin-bottom: 10px;">👔</div>
+                        <div class="merchant-name">Hub Manager View</div>
+                    </div>
+                    <div style="background: #ecf0f1; padding: 12px; border-radius: 8px; margin: 10px 0;">
+                        <div style="font-size: 12px; color: #7f8c8d; margin-bottom: 5px;">Pain Point:</div>
+                        <div style="font-size: 13px;">Seeing fragmented pickup tasks</div>
+                    </div>
+                </div>
+
+                <div class="pickup-card">
+                    <div style="text-align: center; margin-bottom: 15px;">
+                        <div style="font-size: 48px; margin-bottom: 10px;">🚴</div>
+                        <div class="merchant-name">Rider View</div>
+                    </div>
+                    <div style="background: #ecf0f1; padding: 12px; border-radius: 8px; margin: 10px 0;">
+                        <div style="font-size: 12px; color: #7f8c8d; margin-bottom: 5px;">Pain Point:</div>
+                        <div style="font-size: 13px;">Multiple visits to same store</div>
+                    </div>
+                    <div style="margin-top: 10px; padding: 10px; background: #d4edda; border-radius: 6px;">
+                        <div style="font-size: 12px; color: #27ae60; font-weight: 600;">✅ Solution: Consolidated Pickup</div>
+                    </div>
+                </div>
+            `;
+            document.getElementById('previewPopup').classList.add('active');
+        }
+
+        function showRequirementsMockup() {
+            const phoneContent = document.querySelector('.phone-content .agent-dashboard');
+            phoneContent.innerHTML = `
+                <div class="stats-card">
+                    <div class="stats-header">
+                        <div class="stats-title">FR1: Master Profile</div>
+                    </div>
+                    <div style="font-size: 13px;">
+                        <div style="margin: 8px 0;">✓ Merchant Name</div>
+                        <div style="margin: 8px 0;">✓ Contact Info</div>
+                        <div style="margin: 8px 0;">✓ Address & GPS</div>
+                        <div style="margin: 8px 0;">✓ Working Hours</div>
+                    </div>
+                </div>
+
+                <div class="stats-card">
+                    <div class="stats-header">
+                        <div class="stats-title">FR2: Account Linking</div>
+                    </div>
+                    <div style="font-size: 13px;">
+                        <div style="display: flex; align-items: center; gap: 8px; margin: 8px 0;">
+                            <div class="platform-icon pathao">P</div>
+                            <span>Pathao Shop</span>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 8px; margin: 8px 0;">
+                            <div class="platform-icon daraz">D</div>
+                            <span>Daraz</span>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 8px; margin: 8px 0;">
+                            <div class="platform-icon custom">W</div>
+                            <span>Custom Website</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stats-card">
+                    <div class="stats-header">
+                        <div class="stats-title">FR3: Fuzzy Matching</div>
+                    </div>
+                    <div style="font-size: 13px; color: #7f8c8d;">
+                        <div style="margin: 8px 0;">Name: 90% match</div>
+                        <div style="margin: 8px 0;">Address: 88% match</div>
+                        <div style="margin: 8px 0;">Phone: ✓ Match</div>
+                        <div style="margin-top: 10px; padding: 8px; background: #fff3cd; border-radius: 6px;">
+                            Confidence: 85%
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stats-card">
+                    <div class="stats-header">
+                        <div class="stats-title">FR4: Consolidation</div>
+                    </div>
+                    <div style="font-size: 13px;">
+                        <div style="margin: 8px 0;">✓ Auto-consolidate</div>
+                        <div style="margin: 8px 0;">✓ Time window: 2 hours</div>
+                        <div style="margin: 8px 0;">✓ Maintain traceability</div>
+                    </div>
+                </div>
+
+                <div class="stats-card">
+                    <div class="stats-header">
+                        <div class="stats-title">FR5: Working Hours</div>
+                    </div>
+                    <div style="font-size: 13px;">
+                        <div style="margin: 8px 0;">✓ Day-based config</div>
+                        <div style="margin: 8px 0;">✓ Break times support</div>
+                        <div style="margin: 8px 0;">✓ Status indicator</div>
+                        <div style="margin-top: 10px; padding: 8px; background: #ecf0f1; border-radius: 6px;">
+                            <div style="font-size: 11px; color: #7f8c8d;">Example:</div>
+                            <div style="font-size: 11px; color: #2c3e50; margin-top: 3px;">Mon-Fri: 9AM-6PM</div>
+                            <div style="font-size: 11px; color: #2c3e50;">Sat: 10AM-4PM</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.getElementById('previewPopup').classList.add('active');
+        }
+
+        function showWorkflowMockup() {
+            const phoneContent = document.querySelector('.phone-content .agent-dashboard');
+            phoneContent.innerHTML = `
+                <div style="padding: 15px; background: white; border-radius: 12px; margin-bottom: 15px;">
+                    <div style="font-weight: 600; margin-bottom: 15px; color: #2c3e50;">Workflow Steps</div>
+                    <div style="position: relative; padding-left: 30px;">
+                        <div style="position: absolute; left: 10px; top: 0; bottom: 0; width: 2px; background: #3498db;"></div>
+                        <div style="position: relative; margin-bottom: 20px;">
+                            <div style="position: absolute; left: -25px; width: 20px; height: 20px; background: #3498db; border-radius: 50%; border: 3px solid white; box-shadow: 0 0 0 2px #3498db;"></div>
+                            <div style="font-size: 13px; font-weight: 600;">1. Order Created</div>
+                            <div style="font-size: 11px; color: #7f8c8d;">From any platform</div>
+                        </div>
+                        <div style="position: relative; margin-bottom: 20px;">
+                            <div style="position: absolute; left: -25px; width: 20px; height: 20px; background: #3498db; border-radius: 50%; border: 3px solid white; box-shadow: 0 0 0 2px #3498db;"></div>
+                            <div style="font-size: 13px; font-weight: 600;">2. Check Linkage</div>
+                            <div style="font-size: 11px; color: #7f8c8d;">Is account linked?</div>
+                        </div>
+                        <div style="position: relative; margin-bottom: 20px;">
+                            <div style="position: absolute; left: -25px; width: 20px; height: 20px; background: #3498db; border-radius: 50%; border: 3px solid white; box-shadow: 0 0 0 2px #3498db;"></div>
+                            <div style="font-size: 13px; font-weight: 600;">3. Consolidate</div>
+                            <div style="font-size: 11px; color: #7f8c8d;">Within 2-hour window</div>
+                        </div>
+                        <div style="position: relative; margin-bottom: 20px;">
+                            <div style="position: absolute; left: -25px; width: 20px; height: 20px; background: #27ae60; border-radius: 50%; border: 3px solid white; box-shadow: 0 0 0 2px #27ae60;"></div>
+                            <div style="font-size: 13px; font-weight: 600;">4. Assign Rider</div>
+                            <div style="font-size: 11px; color: #7f8c8d;">Single pickup task</div>
+                        </div>
+                        <div style="position: relative;">
+                            <div style="position: absolute; left: -25px; width: 20px; height: 20px; background: #27ae60; border-radius: 50%; border: 3px solid white; box-shadow: 0 0 0 2px #27ae60;"></div>
+                            <div style="font-size: 13px; font-weight: 600;">5. Complete</div>
+                            <div style="font-size: 11px; color: #7f8c8d;">All orders updated</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.getElementById('previewPopup').classList.add('active');
+        }
+
+        function showDashboardMockup() {
+            const phoneContent = document.querySelector('.phone-content .agent-dashboard');
+            phoneContent.innerHTML = `
+                <div class="stats-card">
+                    <div class="stats-header">
+                        <div class="stats-title">Hub Manager Dashboard</div>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 15px;">
+                        <div style="background: #ecf0f1; padding: 12px; border-radius: 8px; text-align: center;">
+                            <div style="font-size: 20px; font-weight: 700; color: #2c3e50;">1,250</div>
+                            <div style="font-size: 11px; color: #7f8c8d;">Profiles</div>
+                        </div>
+                        <div style="background: #ecf0f1; padding: 12px; border-radius: 8px; text-align: center;">
+                            <div style="font-size: 20px; font-weight: 700; color: #2c3e50;">342</div>
+                            <div style="font-size: 11px; color: #7f8c8d;">Pickups Today</div>
+                        </div>
+                    </div>
+                    <div style="margin-top: 15px; padding: 12px; background: #d4edda; border-radius: 8px;">
+                        <div style="font-size: 14px; font-weight: 600; color: #27ae60;">Consolidation Rate: 68.5%</div>
+                    </div>
+                </div>
+
+                <div class="pickup-card">
+                    <div class="merchant-name">🏪 Beauty Orchestra</div>
+                    <div class="merchant-address">📍 123 Main St, Dhanmondi</div>
+                    <div style="margin-top: 10px; padding: 8px; background: #ecf0f1; border-radius: 6px;">
+                        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 5px;">
+                            <div style="font-size: 11px; color: #7f8c8d;">🕐 Working Hours</div>
+                            <div style="padding: 3px 8px; background: #27ae60; color: white; border-radius: 10px; font-size: 9px; font-weight: 600;">OPEN</div>
+                        </div>
+                        <div style="font-size: 11px; color: #2c3e50;">Mon-Fri: 9AM-6PM | Sat: 10AM-4PM</div>
+                    </div>
+                    <div style="margin-top: 10px; display: flex; gap: 5px;">
+                        <div style="flex: 1; padding: 8px; background: #ecf0f1; border-radius: 6px; text-align: center; font-size: 12px;">
+                            <div style="font-weight: 600;">3</div>
+                            <div style="font-size: 10px; color: #7f8c8d;">Linked</div>
+                        </div>
+                        <div style="flex: 1; padding: 8px; background: #ecf0f1; border-radius: 6px; text-align: center; font-size: 12px;">
+                            <div style="font-weight: 600;">5</div>
+                            <div style="font-size: 10px; color: #7f8c8d;">Pickups</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pickup-card" style="border-left-color: #f39c12;">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <div style="font-size: 13px; font-weight: 600;">⚠️ Pending Suggestions</div>
+                            <div style="font-size: 11px; color: #7f8c8d;">15 matches found</div>
+                        </div>
+                        <div style="background: #f39c12; color: white; padding: 6px 12px; border-radius: 12px; font-size: 12px; font-weight: 600;">15</div>
+                    </div>
+                </div>
+            `;
+            document.getElementById('previewPopup').classList.add('active');
+        }
+
+        function showLinkingMockup() {
+            const phoneContent = document.querySelector('.phone-content .agent-dashboard');
+            phoneContent.innerHTML = `
+                <div class="stats-card">
+                    <div class="stats-header">
+                        <div class="stats-title">Link Sub-Merchant</div>
+                    </div>
+                    <div style="margin-top: 15px;">
+                        <div style="font-size: 12px; color: #7f8c8d; margin-bottom: 8px;">Current Linked:</div>
+                        <div style="display: flex; align-items: center; gap: 8px; padding: 8px; background: #ecf0f1; border-radius: 6px; margin: 5px 0;">
+                            <div class="platform-icon pathao">P</div>
+                            <span style="font-size: 13px;">Pathao Shop</span>
+                            <span style="margin-left: auto; font-size: 11px; color: #27ae60;">✓</span>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 8px; padding: 8px; background: #ecf0f1; border-radius: 6px; margin: 5px 0;">
+                            <div class="platform-icon daraz">D</div>
+                            <span style="font-size: 13px;">Daraz</span>
+                            <span style="margin-left: auto; font-size: 11px; color: #27ae60;">✓</span>
+                        </div>
+                    </div>
+                    <div style="margin-top: 12px; padding: 10px; background: #ecf0f1; border-radius: 6px;">
+                        <div style="font-size: 11px; color: #7f8c8d; margin-bottom: 5px;">🕐 Master Profile Hours</div>
+                        <div style="font-size: 12px; color: #2c3e50; font-weight: 500;">Mon-Fri: 9AM-6PM</div>
+                        <div style="font-size: 12px; color: #2c3e50; font-weight: 500;">Sat: 10AM-4PM</div>
+                    </div>
+                </div>
+
+                <div class="pickup-card" style="border-left-color: #3498db;">
+                    <div style="font-size: 12px; color: #7f8c8d; margin-bottom: 8px;">💡 Suggested Match</div>
+                    <div class="merchant-name" style="font-size: 14px;">Beauty Orchestra - Daraz</div>
+                    <div style="margin-top: 10px; font-size: 11px; color: #7f8c8d;">
+                        <div>📍 Address: 88% match</div>
+                        <div>📞 Phone: ✓ Match</div>
+                        <div style="margin-top: 6px; padding: 6px; background: #ecf0f1; border-radius: 4px;">
+                            <div style="font-size: 10px; color: #7f8c8d;">🕐 Hours: 10AM-8PM</div>
+                            <div style="font-size: 9px; color: #f39c12; margin-top: 3px;">⚠️ Differs from master (9AM-6PM)</div>
+                        </div>
+                        <div style="margin-top: 8px; padding: 8px; background: #fff3cd; border-radius: 6px;">
+                            Confidence: 85%
+                        </div>
+                    </div>
+                    <div class="action-buttons" style="margin-top: 12px;">
+                        <button class="btn btn-secondary" style="font-size: 12px; padding: 8px;">Reject</button>
+                        <button class="btn btn-primary" style="font-size: 12px; padding: 8px;">Approve</button>
+                    </div>
+                </div>
+            `;
+            document.getElementById('previewPopup').classList.add('active');
+        }
+
+        function showPickupSheetMockup() {
+            // This is the default view, already shown
+            document.getElementById('previewPopup').classList.add('active');
+            switchPhoneView('pickups');
+        }
+
+        // Phone Navigation Function
+        function switchPhoneView(viewName) {
+            const phoneContent = document.querySelector('.phone-content .agent-dashboard');
+            const navItems = document.querySelectorAll('.phone-nav-item');
+            const phoneNav = document.getElementById('phoneNav');
+            
+            // Update active nav item
+            navItems.forEach(item => {
+                item.classList.remove('active');
+                if (item.getAttribute('data-view') === viewName) {
+                    item.classList.add('active');
+                    // Scroll active item into view
+                    if (phoneNav && item) {
+                        item.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+                    }
+                }
+            });
+
+            // Update header title
+            const titleMap = {
+                'pickups': '📦 Pickup Tasks',
+                'dashboard': '📊 Dashboard',
+                'linking': '🔗 Link Accounts',
+                'enterprise': '🏢 Enterprise',
+                'hours': '🕐 Working Hours',
+                'requirements': '📋 Requirements'
+            };
+            const headerTitle = document.querySelector('.phone-header-top h3');
+            if (headerTitle) {
+                headerTitle.textContent = titleMap[viewName] || '📦 Pickup Tasks';
+            }
+
+            // Switch content based on view
+            switch(viewName) {
+                case 'pickups':
+                    showDefaultPhoneContent();
+                    break;
+                case 'dashboard':
+                    showDashboardMockup();
+                    break;
+                case 'linking':
+                    showLinkingMockup();
+                    break;
+                case 'enterprise':
+                    showEnterpriseMockup();
+                    break;
+                case 'hours':
+                    showWorkingHoursView();
+                    break;
+                case 'requirements':
+                    showRequirementsMockup();
+                    break;
+                default:
+                    showDefaultPhoneContent();
+            }
+        }
+
+        // Store default content
+        let defaultPhoneContent = null;
+
+        function showDefaultPhoneContent() {
+            const phoneContent = document.querySelector('.phone-content .agent-dashboard');
+            if (!defaultPhoneContent) {
+                // Store the original content on first call
+                defaultPhoneContent = phoneContent.innerHTML;
+            }
+            // Restore default content
+            if (phoneContent && defaultPhoneContent) {
+                phoneContent.innerHTML = defaultPhoneContent;
+            }
+            // Update working hours status
+            setTimeout(updateWorkingHoursStatus, 100);
+        }
+
+        function showWorkingHoursView() {
+            const phoneContent = document.querySelector('.phone-content .agent-dashboard');
+            const now = new Date();
+            const dayOfWeek = now.getDay();
+            const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+            const currentDay = days[dayOfWeek];
+            
+            phoneContent.innerHTML = `
+                <div class="stats-card">
+                    <div class="stats-header">
+                        <div class="stats-title">🕐 Working Hours</div>
+                        <div style="padding: 4px 10px; background: #27ae60; color: white; border-radius: 12px; font-size: 10px; font-weight: 600;" id="hoursStatusView">OPEN</div>
+                    </div>
+                    <div style="margin-top: 15px;">
+                        <div style="font-size: 13px; color: #7f8c8d; margin-bottom: 10px;">Today: ${currentDay}</div>
+                        <div style="font-size: 16px; font-weight: 600; color: #2c3e50; margin-bottom: 15px;" id="todayHoursView">9:00 AM - 6:00 PM</div>
+                    </div>
+                </div>
+
+                <div class="pickup-card">
+                    <div class="merchant-name">📅 Weekly Schedule</div>
+                    <div style="margin-top: 12px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #ecf0f1;">
+                            <div style="font-size: 13px; font-weight: 600; color: #2c3e50;">Monday</div>
+                            <div style="font-size: 12px; color: #7f8c8d;">9:00 AM - 6:00 PM</div>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #ecf0f1;">
+                            <div style="font-size: 13px; font-weight: 600; color: #2c3e50;">Tuesday</div>
+                            <div style="font-size: 12px; color: #7f8c8d;">9:00 AM - 6:00 PM</div>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #ecf0f1;">
+                            <div style="font-size: 13px; font-weight: 600; color: #2c3e50;">Wednesday</div>
+                            <div style="font-size: 12px; color: #7f8c8d;">9:00 AM - 6:00 PM</div>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #ecf0f1;">
+                            <div style="font-size: 13px; font-weight: 600; color: #2c3e50;">Thursday</div>
+                            <div style="font-size: 12px; color: #7f8c8d;">9:00 AM - 6:00 PM</div>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #ecf0f1;">
+                            <div style="font-size: 13px; font-weight: 600; color: #2c3e50;">Friday</div>
+                            <div style="font-size: 12px; color: #7f8c8d;">9:00 AM - 6:00 PM</div>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #ecf0f1;">
+                            <div style="font-size: 13px; font-weight: 600; color: #2c3e50;">Saturday</div>
+                            <div style="font-size: 12px; color: #7f8c8d;">10:00 AM - 4:00 PM</div>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 0;">
+                            <div style="font-size: 13px; font-weight: 600; color: #e74c3c;">Sunday</div>
+                            <div style="font-size: 12px; color: #e74c3c;">Closed</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pickup-card" style="border-left-color: #f39c12;">
+                    <div class="merchant-name">⏰ Break Times</div>
+                    <div style="margin-top: 10px; font-size: 12px; color: #7f8c8d;">
+                        No break times configured
+                    </div>
+                </div>
+
+                <div class="pickup-card" style="border-left-color: #3498db;">
+                    <div class="merchant-name">ℹ️ Consolidation Rules</div>
+                    <div style="margin-top: 10px; font-size: 12px; color: #2c3e50;">
+                        <div style="margin: 6px 0;">• Uses most permissive hours</div>
+                        <div style="margin: 6px 0;">• Earliest opening time</div>
+                        <div style="margin: 6px 0;">• Latest closing time</div>
+                    </div>
+                </div>
+            `;
+            
+            // Update status for this view
+            setTimeout(() => {
+                const hoursStatusView = document.getElementById('hoursStatusView');
+                const todayHoursView = document.getElementById('todayHoursView');
+                if (hoursStatusView && todayHoursView) {
+                    const hoursStatus = document.getElementById('hoursStatus');
+                    const todayHours = document.getElementById('todayHours');
+                    if (hoursStatus && todayHours) {
+                        hoursStatusView.textContent = hoursStatus.textContent;
+                        hoursStatusView.style.background = hoursStatus.style.background;
+                        todayHoursView.textContent = todayHours.textContent;
+                    }
+                }
+            }, 100);
+            
+            document.getElementById('previewPopup').classList.add('active');
+        }
+
+        function showEnterpriseMockup() {
+            const phoneContent = document.querySelector('.phone-content .agent-dashboard');
+            phoneContent.innerHTML = `
+                <div class="stats-card">
+                    <div class="stats-header">
+                        <div class="stats-title">Enterprise: Bata</div>
+                    </div>
+                    <div style="margin-top: 15px; font-size: 13px;">
+                        <div style="margin: 8px 0;">📍 Total Locations: <strong>30</strong></div>
+                        <div style="margin: 8px 0;">🔗 Linked Accounts: <strong>45</strong></div>
+                        <div style="margin: 8px 0;">📦 Pickups Today: <strong>127</strong></div>
+                    </div>
+                </div>
+
+                <div class="pickup-card">
+                    <div class="merchant-name">🏪 Bata - Dhanmondi</div>
+                    <div class="merchant-address">📍 Shop #15, Dhanmondi Road 27</div>
+                    <div style="margin-top: 8px; padding: 6px; background: #ecf0f1; border-radius: 4px;">
+                        <div style="font-size: 10px; color: #7f8c8d;">🕐 Mon-Sat: 10AM-8PM</div>
+                        <div style="font-size: 9px; color: #27ae60; margin-top: 2px;">✓ OPEN</div>
+                    </div>
+                    <div style="margin-top: 8px; font-size: 12px; color: #7f8c8d;">
+                        🔗 2 accounts | 📦 8 pickups
+                    </div>
+                </div>
+
+                <div class="pickup-card">
+                    <div class="merchant-name">🏪 Bata - Gulshan</div>
+                    <div class="merchant-address">📍 Gulshan-2, Road 45</div>
+                    <div style="margin-top: 8px; padding: 6px; background: #ecf0f1; border-radius: 4px;">
+                        <div style="font-size: 10px; color: #7f8c8d;">🕐 Mon-Sun: 10AM-9PM</div>
+                        <div style="font-size: 9px; color: #27ae60; margin-top: 2px;">✓ OPEN</div>
+                    </div>
+                    <div style="margin-top: 8px; font-size: 12px; color: #7f8c8d;">
+                        🔗 2 accounts | 📦 12 pickups
+                    </div>
+                </div>
+
+                <div class="pickup-card">
+                    <div class="merchant-name">🏪 Bata - Uttara</div>
+                    <div class="merchant-address">📍 Sector 7, Uttara</div>
+                    <div style="margin-top: 8px; padding: 6px; background: #ecf0f1; border-radius: 4px;">
+                        <div style="font-size: 10px; color: #7f8c8d;">🕐 Mon-Sat: 9AM-7PM</div>
+                        <div style="font-size: 9px; color: #e74c3c; margin-top: 2px;">✗ CLOSED</div>
+                    </div>
+                    <div style="margin-top: 8px; font-size: 12px; color: #7f8c8d;">
+                        🔗 1 account | 📦 5 pickups
+                    </div>
+                </div>
+
+                <div style="text-align: center; padding: 10px; color: #7f8c8d; font-size: 11px;">
+                    ... 27 more locations
+                </div>
+            `;
+            document.getElementById('previewPopup').classList.add('active');
+        }
+
+        function closePreview() {
+            document.getElementById('previewPopup').classList.remove('active');
+            const toggleBtn = document.getElementById('previewToggle');
+            if (toggleBtn) {
+                toggleBtn.classList.remove('active');
+            }
+        }
+
+        function togglePreview() {
+            const popup = document.getElementById('previewPopup');
+            const toggleBtn = document.getElementById('previewToggle');
+            
+            if (popup.classList.contains('active')) {
+                popup.classList.remove('active');
+                if (toggleBtn) {
+                    toggleBtn.classList.remove('active');
+                }
+            } else {
+                popup.classList.add('active');
+                if (toggleBtn) {
+                    toggleBtn.classList.add('active');
+                }
+            }
+        }
+
+        // Initialize preview visibility based on screen size
+        function initPreviewVisibility() {
+            const popup = document.getElementById('previewPopup');
+            if (window.innerWidth <= 768) {
+                // On mobile, hide preview by default
+                popup.classList.remove('active');
+            } else {
+                // On desktop, show preview by default
+                popup.classList.add('active');
+            }
+        }
+
+        // Initialize on page load
+        initPreviewVisibility();
+
+        // Handle window resize
+        window.addEventListener('resize', function() {
+            initPreviewVisibility();
+        });
+
+        // Dynamic order count updates (simulation)
+        function updateOrderCounts() {
+            // Simulate receiving new orders
+            const pathaoCount = parseInt(document.getElementById('pathaoCount').textContent);
+            const darazCount = parseInt(document.getElementById('darazCount').textContent);
+            const customCount = parseInt(document.getElementById('customCount').textContent);
+            
+            const total = pathaoCount + darazCount + customCount;
+            
+            document.getElementById('totalOrders').textContent = total;
+            document.getElementById('parcelCount').textContent = total;
+            
+            // Add animation
+            const statsCard = document.querySelector('.stats-card');
+            statsCard.style.transform = 'scale(1.05)';
+            setTimeout(() => {
+                statsCard.style.transform = 'scale(1)';
+            }, 200);
+        }
+
+        // Simulate order updates every 5 seconds (demo)
+        // setInterval(updateOrderCounts, 5000);
+
+        // Button interactions
+        document.querySelectorAll('.btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const text = this.textContent.trim();
+                if (text.includes('Navigate')) {
+                    alert('📍 Opening navigation to merchant location...');
+                } else if (text.includes('Call')) {
+                    alert('📞 Calling merchant: +8801712345678');
+                }
+            });
+        });
+
+        // Working Hours Management
+        function updateWorkingHoursStatus() {
+            const hoursStatus = document.getElementById('hoursStatus');
+            const todayHours = document.getElementById('todayHours');
+            
+            if (!hoursStatus || !todayHours) return;
+            
+            const now = new Date();
+            const currentHour = now.getHours();
+            const currentMinute = now.getMinutes();
+            const dayOfWeek = now.getDay(); // 0 = Sunday, 1 = Monday, etc.
+            
+            // Example working hours (Mon-Fri: 9AM-6PM, Sat: 10AM-4PM, Sun: Closed)
+            let isOpen = false;
+            let todayHoursText = '';
+            
+            if (dayOfWeek === 0) { // Sunday
+                isOpen = false;
+                todayHoursText = 'Closed';
+            } else if (dayOfWeek === 6) { // Saturday
+                isOpen = (currentHour > 10 || (currentHour === 10 && currentMinute >= 0)) && 
+                         (currentHour < 16 || (currentHour === 16 && currentMinute === 0));
+                todayHoursText = '10:00 AM - 4:00 PM';
+            } else { // Monday-Friday
+                isOpen = (currentHour > 9 || (currentHour === 9 && currentMinute >= 0)) && 
+                         (currentHour < 18 || (currentHour === 18 && currentMinute === 0));
+                todayHoursText = '9:00 AM - 6:00 PM';
+            }
+            
+            // Update status badge
+            if (isOpen) {
+                hoursStatus.textContent = 'OPEN';
+                hoursStatus.style.background = '#27ae60';
+            } else {
+                hoursStatus.textContent = 'CLOSED';
+                hoursStatus.style.background = '#e74c3c';
+            }
+            
+            // Update today's hours
+            if (todayHours) {
+                todayHours.textContent = todayHoursText;
+            }
+        }
+
+        // Animate order counts on load
+        window.addEventListener('load', function() {
+            // Store default phone content
+            const phoneContent = document.querySelector('.phone-content .agent-dashboard');
+            if (phoneContent && !defaultPhoneContent) {
+                defaultPhoneContent = phoneContent.innerHTML;
+            }
+            
+            const counts = ['totalOrders', 'parcelCount', 'pathaoCount', 'darazCount', 'customCount'];
+            counts.forEach(id => {
+                const element = document.getElementById(id);
+                if (element) {
+                    const finalValue = parseInt(element.textContent);
+                    element.textContent = '0';
+                    let current = 0;
+                    const increment = setInterval(() => {
+                        current += Math.ceil(finalValue / 10);
+                        if (current >= finalValue) {
+                            element.textContent = finalValue;
+                            clearInterval(increment);
+                        } else {
+                            element.textContent = current;
+                        }
+                    }, 50);
+                }
+            });
+            
+            // Initialize working hours status
+            updateWorkingHoursStatus();
+            
+            // Update working hours status every minute
+            setInterval(updateWorkingHoursStatus, 60000);
+        });
+    </script>
+</body>
+</html>
+
