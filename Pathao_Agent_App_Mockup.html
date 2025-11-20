@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Pathao Agent App</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-red: #E02F35;
+            --primary-dark: #c4252a;
+            --text-dark: #2c3e50;
+            --text-light: #7f8c8d;
+            --bg-gray: #f5f7fa;
+            --white: #ffffff;
+            --success: #27ae60;
+            --warning: #f39c12;
+            --blue: #3498db;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: var(--bg-gray);
+            color: var(--text-dark);
+            line-height: 1.5;
+            padding-bottom: 80px; /* Space for bottom nav */
+        }
+
+        /* App Header */
+        .app-header {
+            background: var(--primary-red);
+            color: white;
+            padding: 15px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .app-title {
+            font-size: 18px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .profile-icon {
+            width: 32px;
+            height: 32px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+
+        /* Main Content */
+        .container {
+            padding: 15px;
+        }
+
+        /* Stats Card */
+        .stats-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .stats-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .stats-title {
+            font-size: 14px;
+            color: var(--text-light);
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stats-badge {
+            background: var(--primary-red);
+            color: white;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 10px;
+            font-weight: 700;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .stats-number {
+            font-size: 36px;
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+
+        .stats-subtitle {
+            font-size: 12px;
+            color: var(--text-light);
+        }
+
+        /* Pickup Card */
+        .pickup-card {
+            background: white;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            border-left: 4px solid var(--blue);
+            transition: transform 0.2s;
+        }
+
+        .pickup-card:active {
+            transform: scale(0.98);
+        }
+
+        .pickup-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+
+        .merchant-name {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 4px;
+        }
+
+        .merchant-address {
+            font-size: 12px;
+            color: var(--text-light);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .parcel-badge {
+            background: var(--blue);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            min-width: 40px;
+            text-align: center;
+        }
+
+        /* Working Hours Section */
+        .hours-box {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 8px;
+            margin-top: 10px;
+            font-size: 12px;
+        }
+
+        .hours-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+
+        .hours-label {
+            color: var(--text-light);
+            font-weight: 600;
+        }
+
+        .status-tag {
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .status-open { background: #e8f5e9; color: var(--success); }
+        .status-closed { background: #ffebee; color: var(--primary-red); }
+        .status-warning { background: #fff3cd; color: #856404; }
+
+        /* Order Breakdown */
+        .order-breakdown {
+            margin-top: 15px;
+            padding-top: 12px;
+            border-top: 1px solid #eee;
+        }
+
+        .order-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 6px 0;
+            font-size: 13px;
+        }
+
+        .platform-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .platform-icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .icon-pathao { background: var(--primary-red); }
+        .icon-daraz { background: var(--warning); }
+        .icon-custom { background: var(--success); }
+
+        /* Actions */
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--blue);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #ecf0f1;
+            color: var(--text-dark);
+        }
+
+        /* Bottom Nav */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            background: white;
+            border-top: 1px solid #eee;
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.03);
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            font-size: 10px;
+            color: var(--text-light);
+            text-decoration: none;
+        }
+
+        .nav-item.active {
+            color: var(--primary-red);
+        }
+
+        .nav-icon {
+            font-size: 20px;
+        }
+
+        /* Time Simulation Control (Hidden in production, visible for demo) */
+        .sim-control {
+            position: fixed;
+            bottom: 80px;
+            right: 15px;
+            background: rgba(0,0,0,0.8);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            z-index: 99;
+        }
+        .sim-control input {
+            background: white;
+            border: none;
+            border-radius: 4px;
+            padding: 2px 5px;
+            width: 70px;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="app-header">
+        <div class="app-title">
+            <span>Pathao Agent</span>
+        </div>
+        <div class="profile-icon">AG</div>
+    </header>
+
+    <div class="container">
+        <!-- Stats Overview -->
+        <div class="stats-card">
+            <div class="stats-header">
+                <div class="stats-title">Today's Tasks</div>
+                <div class="stats-badge">LIVE</div>
+            </div>
+            <div class="stats-number" id="total-parcels">0</div>
+            <div class="stats-subtitle">Consolidated Parcels to Pickup</div>
+        </div>
+
+        <h3 style="font-size: 14px; margin-bottom: 10px; color: var(--text-light); font-weight: 500; text-transform: uppercase;">Pending Pickups</h3>
+
+        <!-- Pickup Card 1 -->
+        <div class="pickup-card">
+            <div class="pickup-header">
+                <div>
+                    <div class="merchant-name">Dhaka Fashion House</div>
+                    <div class="merchant-address">📍 House 12, Road 5, Dhanmondi</div>
+                </div>
+                <div class="parcel-badge">6 Pkgs</div>
+            </div>
+
+            <div class="hours-box">
+                <div class="hours-header">
+                    <span class="hours-label">Store Status</span>
+                    <span class="status-tag status-open" id="status-1">OPEN</span>
+                </div>
+                <div id="hours-text-1" style="color: var(--text-dark);">10:00 AM - 08:00 PM</div>
+                <div id="warning-1" style="color: #d35400; margin-top: 4px; display: none;">⚠️ Closing soon!</div>
+            </div>
+
+            <div class="order-breakdown">
+                <div class="order-item">
+                    <div class="platform-info">
+                        <div class="platform-icon icon-pathao">P</div>
+                        <span>Pathao Shop</span>
+                    </div>
+                    <strong>3</strong>
+                </div>
+                <div class="order-item">
+                    <div class="platform-info">
+                        <div class="platform-icon icon-daraz">D</div>
+                        <span>Daraz</span>
+                    </div>
+                    <strong>2</strong>
+                </div>
+                <div class="order-item">
+                    <div class="platform-info">
+                        <div class="platform-icon icon-custom">W</div>
+                        <span>Website</span>
+                    </div>
+                    <strong>1</strong>
+                </div>
+            </div>
+
+            <div class="action-buttons">
+                <button class="btn btn-secondary" onclick="alert('Opening Maps...')">📍 Navigate</button>
+                <button class="btn btn-primary" onclick="alert('Calling Merchant...')">📞 Call</button>
+            </div>
+        </div>
+
+        <!-- Pickup Card 2 -->
+        <div class="pickup-card" style="border-left-color: #95a5a6; opacity: 0.8;">
+            <div class="pickup-header">
+                <div>
+                    <div class="merchant-name">Tech Gadgets BD</div>
+                    <div class="merchant-address">📍 Shop 4, Banani Super Market</div>
+                </div>
+                <div class="parcel-badge" style="background: #95a5a6;">4 Pkgs</div>
+            </div>
+
+            <div class="hours-box">
+                <div class="hours-header">
+                    <span class="hours-label">Store Status</span>
+                    <span class="status-tag status-closed" id="status-2">CLOSED</span>
+                </div>
+                <div id="hours-text-2" style="color: var(--text-dark);">09:00 AM - 05:00 PM</div>
+                <div style="color: var(--primary-red); margin-top: 4px; font-size: 11px;">❌ Pickup not possible</div>
+            </div>
+
+            <div class="action-buttons">
+                <button class="btn btn-secondary" disabled style="opacity: 0.5;">📍 Navigate</button>
+                <button class="btn btn-secondary" onclick="alert('Calling Merchant...')">📞 Call</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+        <a href="#" class="nav-item active">
+            <span class="nav-icon">📦</span>
+            <span>Pickups</span>
+        </a>
+        <a href="#" class="nav-item">
+            <span class="nav-icon">✓</span>
+            <span>History</span>
+        </a>
+        <a href="#" class="nav-item">
+            <span class="nav-icon">👤</span>
+            <span>Profile</span>
+        </a>
+    </nav>
+
+    <!-- Simulation Control -->
+    <div class="sim-control">
+        <span>⏰ Sim Time:</span>
+        <input type="time" id="sim-time" value="19:30" onchange="updateStatus()">
+    </div>
+
+    <script>
+        // Simple logic to update status based on simulated time
+        function updateStatus() {
+            const simTimeVal = document.getElementById('sim-time').value;
+            const [h, m] = simTimeVal.split(':').map(Number);
+            const timeInMins = h * 60 + m;
+
+            // Store 1: 10:00 (600) - 20:00 (1200)
+            const start1 = 600;
+            const end1 = 1200;
+            const statusEl1 = document.getElementById('status-1');
+            const warningEl1 = document.getElementById('warning-1');
+
+            if (timeInMins < start1 || timeInMins > end1) {
+                statusEl1.className = 'status-tag status-closed';
+                statusEl1.innerText = 'CLOSED';
+                warningEl1.style.display = 'none';
+            } else {
+                // Check if closing within 30 mins
+                if (end1 - timeInMins <= 30) {
+                    statusEl1.className = 'status-tag status-warning';
+                    statusEl1.innerText = 'CLOSING SOON';
+                    warningEl1.style.display = 'block';
+                } else {
+                    statusEl1.className = 'status-tag status-open';
+                    statusEl1.innerText = 'OPEN';
+                    warningEl1.style.display = 'none';
+                }
+            }
+        }
+
+        // Animation for stats
+        window.onload = function() {
+            updateStatus();
+            let count = 0;
+            const target = 10;
+            const el = document.getElementById('total-parcels');
+            const interval = setInterval(() => {
+                count++;
+                el.innerText = count;
+                if(count >= target) clearInterval(interval);
+            }, 100);
+        };
+    </script>
+</body>
+</html>
+

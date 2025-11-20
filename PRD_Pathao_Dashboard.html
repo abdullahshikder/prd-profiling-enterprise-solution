@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pathao Logistics Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --pathao-red: #E02F35;
+            --pathao-red-dark: #c4252a;
+            --text-dark: #333333;
+            --text-light: #666666;
+            --bg-gray: #f4f7f6;
+            --white: #ffffff;
+            --border-color: #e0e0e0;
+            --success: #27ae60;
+            --warning: #f39c12;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: var(--bg-gray);
+            color: var(--text-dark);
+        }
+
+        /* Header */
+        header {
+            background-color: var(--white);
+            padding: 15px 30px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 3px solid var(--pathao-red);
+        }
+
+        .logo {
+            font-weight: 700;
+            font-size: 24px;
+            color: var(--pathao-red);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo span {
+            color: var(--text-dark);
+        }
+
+        /* Tabs */
+        .tabs-container {
+            background: var(--white);
+            padding: 0 30px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .tabs {
+            display: flex;
+            gap: 30px;
+        }
+
+        .tab-btn {
+            padding: 20px 0;
+            background: none;
+            border: none;
+            font-size: 16px;
+            font-weight: 500;
+            color: var(--text-light);
+            cursor: pointer;
+            position: relative;
+            transition: color 0.3s;
+        }
+
+        .tab-btn:hover {
+            color: var(--pathao-red);
+        }
+
+        .tab-btn.active {
+            color: var(--pathao-red);
+            font-weight: 700;
+        }
+
+        .tab-btn.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background-color: var(--pathao-red);
+        }
+
+        /* Main Content */
+        main {
+            padding: 30px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Cards & Layout */
+        .grid-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .card {
+            background: var(--white);
+            border-radius: 8px;
+            padding: 25px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+            border: 1px solid var(--border-color);
+        }
+
+        .full-width {
+            grid-column: span 2;
+        }
+
+        h2 {
+            font-size: 20px;
+            margin-bottom: 20px;
+            color: var(--text-dark);
+            border-left: 4px solid var(--pathao-red);
+            padding-left: 10px;
+        }
+
+        h3 {
+            font-size: 16px;
+            margin-bottom: 15px;
+            color: var(--text-light);
+        }
+
+        /* Forms & Inputs */
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-light);
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--pathao-red);
+            outline: none;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border-radius: 6px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+            font-size: 14px;
+        }
+
+        .btn-primary {
+            background-color: var(--pathao-red);
+            color: var(--white);
+        }
+
+        .btn-primary:hover {
+            background-color: var(--pathao-red-dark);
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            border: 1px solid var(--pathao-red);
+            color: var(--pathao-red);
+        }
+
+        .btn-sm {
+            padding: 8px 16px;
+            font-size: 12px;
+        }
+
+        /* Request Items */
+        .request-item {
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 15px;
+            margin-bottom: 15px;
+            background: #fafafa;
+        }
+
+        .request-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .tag {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .tag-new { background: #e3f2fd; color: #1976d2; }
+        .tag-urgent { background: #ffebee; color: #c62828; }
+
+        .info-row {
+            display: flex;
+            gap: 20px;
+            font-size: 13px;
+            color: var(--text-light);
+            margin-bottom: 5px;
+        }
+
+        /* Mobile Preview Mockup */
+        .mobile-mockup {
+            width: 300px;
+            height: 600px;
+            border: 12px solid #333;
+            border-radius: 30px;
+            margin: 0 auto;
+            overflow: hidden;
+            position: relative;
+            background: #fff;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        .mockup-header {
+            background: var(--pathao-red);
+            color: white;
+            padding: 15px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .mockup-body {
+            padding: 15px;
+            height: calc(100% - 50px);
+            overflow-y: auto;
+            background: #f9f9f9;
+        }
+
+        .app-card {
+            background: white;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            border-left: 3px solid var(--pathao-red);
+        }
+
+        .alert-box {
+            padding: 10px;
+            border-radius: 4px;
+            margin-top: 10px;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .alert-warning {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeeba;
+        }
+
+        /* Visibility toggles for demo */
+        .demo-controls {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #333;
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 12px;
+            z-index: 1000;
+            opacity: 0.9;
+        }
+
+        .working-hours-display {
+            background: #eee;
+            padding: 5px 10px;
+            border-radius: 4px;
+            display: inline-block;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">
+            Pathao <span>Logistics Admin</span>
+        </div>
+        <div class="user-profile">
+            <button class="btn btn-sm btn-outline">Logout</button>
+        </div>
+    </header>
+
+    <div class="tabs-container">
+        <div class="tabs">
+            <button class="tab-btn active" onclick="openTab('seller-request')">Seller Request & Mockup</button>
+            <button class="tab-btn" onclick="openTab('hub-view')">Hub View</button>
+            <button class="tab-btn" onclick="openTab('agent-view')">Agent View</button>
+        </div>
+    </div>
+
+    <main>
+        <!-- TAB 1: SELLER REQUEST & MOCKUP -->
+        <div id="seller-request" class="tab-content active">
+            <div class="grid-layout">
+                <!-- Form Side -->
+                <div class="card">
+                    <h2>Seller Request Information</h2>
+                    <form id="sellerForm">
+                        <div class="form-group">
+                            <label>Store Name</label>
+                            <input type="text" value="Dhaka Fashion House" id="storeName">
+                        </div>
+                        <div class="form-group">
+                            <label>Pickup Address</label>
+                            <textarea rows="2">House 12, Road 5, Dhanmondi, Dhaka</textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Working Hours</label>
+                            <div style="display: flex; gap: 10px;">
+                                <input type="time" value="10:00" id="startTime">
+                                <span style="padding-top: 10px;">to</span>
+                                <input type="time" value="20:00" id="endTime">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Request Type</label>
+                            <select>
+                                <option>Bulk Pickup</option>
+                                <option>Express Delivery</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Items Description</label>
+                            <textarea rows="3">50 packages of clothing items. Total weight approx 20kg.</textarea>
+                        </div>
+                        <button type="button" class="btn btn-primary" onclick="updateMockup()">Update Preview</button>
+                    </form>
+                </div>
+
+                <!-- Mockup Preview Side -->
+                <div class="card" style="background: #eef2f5; display: flex; align-items: center; justify-content: center;">
+                    <div class="mobile-mockup">
+                        <div class="mockup-header">
+                            Pathao App Preview
+                        </div>
+                        <div class="mockup-body" id="mockupContent">
+                            <!-- Dynamic Content -->
+                            <div class="app-card">
+                                <div style="font-size: 14px; font-weight: bold;">Pickup Request</div>
+                                <div style="font-size: 12px; color: #666; margin-top: 5px;">Dhaka Fashion House</div>
+                                <div style="font-size: 11px; color: #999; margin-top: 5px;">10:00 AM - 08:00 PM</div>
+                                <div class="alert-box alert-warning" id="mockupWarning" style="display: none;">
+                                    ⚠️ Working hours ending soon!
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 2: HUB VIEW -->
+        <div id="hub-view" class="tab-content">
+            <div class="card full-width">
+                <h2>Hub Dashboard - Route Assignment</h2>
+                <div style="margin-bottom: 20px; padding: 15px; background: #e8f5e9; border: 1px solid #c8e6c9; border-radius: 6px; font-size: 14px;">
+                    <strong>Hub Manager Note:</strong> Assign riders to pending requests. Requests outside working hours are flagged.
+                </div>
+
+                <div class="request-item">
+                    <div class="request-header">
+                        <div>
+                            <span class="tag tag-urgent">Pending Assignment</span>
+                            <span style="font-weight: 600; margin-left: 10px;">Req #9921 - Dhaka Fashion House</span>
+                        </div>
+                        <div class="working-hours-display">
+                            Hours: 10:00 - 20:00
+                        </div>
+                    </div>
+                    <div class="info-row">
+                        <span>📍 Dhanmondi 27</span>
+                        <span>📦 50 Items</span>
+                        <span id="hub-status-indicator" style="color: var(--success);">● Store Open</span>
+                    </div>
+                    
+                    <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #eee; display: flex; align-items: center; gap: 15px;">
+                        <div style="flex-grow: 1;">
+                            <label style="margin-bottom: 5px;">Assign Rider to Route</label>
+                            <select id="riderSelect">
+                                <option value="">Select Rider...</option>
+                                <option value="1">Rahim (Route A - Dhanmondi)</option>
+                                <option value="2">Karim (Route B - Mohammadpur)</option>
+                                <option value="3">Salam (Route C - Lalmatia)</option>
+                            </select>
+                        </div>
+                        <div style="padding-top: 24px;">
+                            <button class="btn btn-primary btn-sm" onclick="assignRider()">Assign Rider</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="request-item" style="opacity: 0.6;">
+                    <div class="request-header">
+                        <div>
+                            <span class="tag">Closed</span>
+                            <span style="font-weight: 600; margin-left: 10px;">Req #9918 - Tech Gadgets BD</span>
+                        </div>
+                        <div class="working-hours-display">
+                            Hours: 09:00 - 17:00
+                        </div>
+                    </div>
+                    <div class="info-row">
+                        <span>📍 Banani 11</span>
+                        <span>📦 5 Items</span>
+                        <span style="color: red;">● Store Closed</span>
+                    </div>
+                    <div style="margin-top: 10px; font-size: 12px; color: red;">
+                        <i>Rider cannot be assigned (Outside Working Hours)</i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 3: AGENT VIEW -->
+        <div id="agent-view" class="tab-content">
+            <div class="grid-layout">
+                <div class="card full-width">
+                    <h2>Agent Todo List</h2>
+                    <p style="margin-bottom: 20px; color: #666;">Process incoming support tickets and verify merchant details.</p>
+
+                    <table style="width: 100%; border-collapse: collapse;">
+                        <thead>
+                            <tr style="text-align: left; border-bottom: 2px solid #eee;">
+                                <th style="padding: 10px;">Task ID</th>
+                                <th style="padding: 10px;">Merchant</th>
+                                <th style="padding: 10px;">Type</th>
+                                <th style="padding: 10px;">Status</th>
+                                <th style="padding: 10px;">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr style="border-bottom: 1px solid #eee;">
+                                <td style="padding: 15px 10px;">#tsk_552</td>
+                                <td style="padding: 15px 10px;">Dhaka Fashion House</td>
+                                <td style="padding: 15px 10px;">Address Verification</td>
+                                <td style="padding: 15px 10px;"><span class="tag tag-new">New</span></td>
+                                <td style="padding: 15px 10px;">
+                                    <button class="btn btn-sm btn-outline">View Details</button>
+                                </td>
+                            </tr>
+                            <tr style="border-bottom: 1px solid #eee;">
+                                <td style="padding: 15px 10px;">#tsk_551</td>
+                                <td style="padding: 15px 10px;">Burger King</td>
+                                <td style="padding: 15px 10px;">Payment Issue</td>
+                                <td style="padding: 15px 10px;"><span class="tag">In Progress</span></td>
+                                <td style="padding: 15px 10px;">
+                                    <button class="btn btn-sm btn-outline">View Details</button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    
+                    <div style="margin-top: 20px; padding: 15px; background: #ffebee; border-radius: 4px; font-size: 13px; color: #c62828;">
+                        <strong>Privacy Note:</strong> Agents cannot view Merchant working hours due to policy restrictions.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div class="demo-controls">
+        <h3>Simulation Controls</h3>
+        <div style="margin-top: 10px;">
+            <label style="color: white;">Current Time (Simulated):</label>
+            <input type="time" id="simulatedTime" value="19:45" onchange="checkTimeLogic()" style="color: black;">
+        </div>
+        <div style="margin-top: 5px; font-size: 11px; color: #aaa;">
+            Adjust time to test "Near End" warning (set to ~19:45 for 20:00 close) or "Closed" status.
+        </div>
+    </div>
+
+    <script>
+        // Tab Switching Logic
+        function openTab(tabName) {
+            // Hide all contents
+            const contents = document.querySelectorAll('.tab-content');
+            contents.forEach(content => content.classList.remove('active'));
+
+            // Deactivate all buttons
+            const buttons = document.querySelectorAll('.tab-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+
+            // Show target content and activate button
+            document.getElementById(tabName).classList.add('active');
+            
+            // Find button that calls this function (simple approximation)
+            const activeBtn = Array.from(buttons).find(b => b.getAttribute('onclick').includes(tabName));
+            if(activeBtn) activeBtn.classList.add('active');
+        }
+
+        // Mockup Update Logic
+        function updateMockup() {
+            const name = document.getElementById('storeName').value;
+            const start = document.getElementById('startTime').value;
+            const end = document.getElementById('endTime').value;
+            
+            const mockupHTML = `
+                <div class="app-card">
+                    <div style="font-size: 14px; font-weight: bold;">Pickup Request</div>
+                    <div style="font-size: 12px; color: #666; margin-top: 5px;">${name}</div>
+                    <div style="font-size: 11px; color: #999; margin-top: 5px;">${formatTime(start)} - ${formatTime(end)}</div>
+                    <div class="alert-box alert-warning" id="mockupWarning" style="display: none;">
+                        ⚠️ Working hours ending soon!
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('mockupContent').innerHTML = mockupHTML;
+            checkTimeLogic(); // Re-check logic after update
+        }
+
+        // Rider Assignment Logic
+        function assignRider() {
+            const rider = document.getElementById('riderSelect').value;
+            if(!rider) {
+                alert('Please select a rider first.');
+                return;
+            }
+            alert('Rider assigned successfully! Notification sent to rider app.');
+        }
+
+        // Time Formatting Helper
+        function formatTime(timeStr) {
+            if (!timeStr) return '';
+            const [hour, minute] = timeStr.split(':');
+            const h = parseInt(hour);
+            const ampm = h >= 12 ? 'PM' : 'AM';
+            const h12 = h % 12 || 12;
+            return `${h12}:${minute} ${ampm}`;
+        }
+
+        // Simulation Logic
+        function checkTimeLogic() {
+            const simTime = document.getElementById('simulatedTime').value;
+            const endTime = document.getElementById('endTime').value;
+            
+            if(!simTime || !endTime) return;
+
+            const simDate = new Date(`2000-01-01T${simTime}`);
+            const endDate = new Date(`2000-01-01T${endTime}`);
+            const diffMinutes = (endDate - simDate) / 60000;
+
+            const warningBox = document.getElementById('mockupWarning');
+            const hubStatus = document.getElementById('hub-status-indicator');
+
+            // Logic:
+            // 1. If current time > end time -> Closed (Rider can't see/act)
+            // 2. If current time within 30 mins of end time -> Warning (Rider notified)
+            // 3. Else -> Open
+
+            if (diffMinutes < 0) {
+                // Closed
+                if(warningBox) warningBox.style.display = 'none';
+                if(hubStatus) {
+                    hubStatus.innerHTML = '● Store Closed';
+                    hubStatus.style.color = 'red';
+                }
+            } else if (diffMinutes <= 30) {
+                // Ending Soon
+                if(warningBox) {
+                    warningBox.style.display = 'flex';
+                    warningBox.innerHTML = '⚠️ Shop closing in ' + Math.floor(diffMinutes) + ' mins!';
+                }
+                if(hubStatus) {
+                    hubStatus.innerHTML = '● Closing Soon';
+                    hubStatus.style.color = '#f39c12';
+                }
+            } else {
+                // Open
+                if(warningBox) warningBox.style.display = 'none';
+                if(hubStatus) {
+                    hubStatus.innerHTML = '● Store Open';
+                    hubStatus.style.color = 'var(--success)';
+                }
+            }
+        }
+
+        // Initialize
+        checkTimeLogic();
+    </script>
+</body>
+</html>
+
